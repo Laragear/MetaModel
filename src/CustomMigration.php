@@ -212,6 +212,9 @@ class CustomMigration extends Migration
         $builder = $this->getBuilder();
 
         $builder->create($this->table, function (Blueprint $blueprint): void {
+            // Allow running the same migration instance more than once.
+            $this->morphCalled = false;
+
             // Bind the creation to this migration helper.
             $this->create->call($this, $blueprint);
 
@@ -255,7 +258,10 @@ class CustomMigration extends Migration
      */
     public static function create(Closure $create, Model|string|null $model = null): static
     {
-        return static::make(...func_get_args());
+        // Find the caller here, as "make" would otherwise see this method as the caller.
+        $model ??= data_get(debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 2), '1.class');
+
+        return static::make($create, $model);
     }
 
     /**
