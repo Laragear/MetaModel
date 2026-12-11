@@ -248,6 +248,37 @@ class CustomMigrationTest extends TestCase
         CustomMigration::make($migration, $this->model)->morph('ulid', 'test_index')->up();
     }
 
+    public function test_can_run_up_twice_with_morph_on_same_instance(): void
+    {
+        $this->expectNotToPerformAssertions();
+
+        $blueprint = m::mock(Blueprint::class);
+        $blueprint->expects('createCall')->twice();
+        $blueprint->expects('morphs')->with('foo', null)->twice();
+
+        $this->schema->expects('create')->twice()
+            ->withArgs(function (string $table, Closure $closure) use ($blueprint): bool {
+                $closure($blueprint);
+
+                return true;
+            });
+
+        $migration = CustomMigration::make(function (Blueprint $table) {
+            $table->createCall();
+            $this->createMorph($table, 'foo');
+        }, $this->model);
+
+        $migration->up();
+        $migration->up();
+    }
+
+    public function test_make_without_model_guesses_it_from_create_caller(): void
+    {
+        $migration = CreateCallerModel::migration();
+
+        $this->assertSame('create_caller_models', $migration->table);
+    }
+
     public function test_calls_after_up(): void
     {
         $this->expectNotToPerformAssertions();
@@ -304,4 +335,12 @@ class CustomMigrationTest extends TestCase
             ->down();
     }
 
+}
+
+class CreateCallerModel extends Model
+{
+    public static function migration(): CustomMigration
+    {
+        return CustomMigration::create(fn() => true);
+    }
 }
