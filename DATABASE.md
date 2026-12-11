@@ -123,13 +123,15 @@ $owner = $driver->owner; // App/Models/User or App/Models/Business
 
 You may find yourself with models that use UUID, ULID or other types of primary keys, but with a migration that creates morphs for integer primary keys.
 
-You can change the morph type with the `morph...` property access preferably, or the `morph()` method with `numeric`, `uuid` or `ulid` if you need to also set an index name (in case your database engine doesn't play nice with large ones).
+You can change the morph type with the `morph...` property access preferably, or the `morph()` method with `numeric`, `uuid`, `ulid` or `string` if you need to also set an index name (in case your database engine doesn't play nice with large ones).
 
 ```php
 use Illuminate\Database\Schema\Blueprint;
 use Vendor\Package\Models\Car;
 
 return Car::migration()->morphUuid;
+
+return Car::migration()->morphString;
 
 return Car::migration()->morph('uuid', 'shorter_morph_index_name');
 ```

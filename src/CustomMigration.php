@@ -26,6 +26,7 @@ use const DEBUG_BACKTRACE_IGNORE_ARGS;
  * @property-read static $morphNumeric
  * @property-read static $morphUuid
  * @property-read static $morphUlid
+ * @property-read static $morphString
  *
  * @phpstan-consistent-constructor
  */
@@ -38,7 +39,7 @@ class CustomMigration extends Migration
      * @param  (\Closure(\Illuminate\Database\Schema\Blueprint):void)[]  $with
      * @param  (\Closure(\Illuminate\Database\Schema\Blueprint):void)[]  $afterUp
      * @param  (\Closure(\Illuminate\Database\Schema\Blueprint):void)[]  $beforeDown
-     * @param  "numeric"|"uuid"|"ulid"|""  $morphType
+     * @param  "numeric"|"uuid"|"ulid"|"string"|""  $morphType
      */
     public function __construct(
         ?string $connection,
@@ -72,6 +73,7 @@ class CustomMigration extends Migration
             'numeric' => $table->numericMorphs($name, $indexName),
             'uuid' => $table->uuidMorphs($name, $indexName),
             'ulid' => $table->ulidMorphs($name, $indexName),
+            'string' => $this->stringMorphs($table, $name, $indexName),
             default => $table->morphs($name, $indexName)
         };
 
@@ -93,6 +95,7 @@ class CustomMigration extends Migration
             'numeric' => $table->nullableNumericMorphs($name, $indexName),
             'uuid' => $table->nullableUuidMorphs($name, $indexName),
             'ulid' => $table->nullableUlidMorphs($name, $indexName),
+            'string' => $this->stringMorphs($table, $name, $indexName, true),
             default => $table->nullableMorphs($name, $indexName)
         };
 
@@ -100,15 +103,25 @@ class CustomMigration extends Migration
     }
 
     /**
+     * Create the columns and index for a morph relation with a string key.
+     */
+    protected function stringMorphs(Blueprint $table, string $name, ?string $indexName, bool $nullable = false): void
+    {
+        $table->string("{$name}_type")->nullable($nullable);
+        $table->string("{$name}_id")->nullable($nullable);
+        $table->index(["{$name}_type", "{$name}_id"], $indexName);
+    }
+
+    /**
      * Sets the morph type of the migration.
      *
-     * @param  "numeric"|"uuid"|"ulid"  $type
+     * @param  "numeric"|"uuid"|"ulid"|"string"  $type
      * @param  string|null  $indexName
      * @return $this
      */
     public function morph(string $type, ?string $indexName = null): static
     {
-        if (!in_array(strtolower($type), ['numeric', 'uuid', 'ulid'], true)) { // @phpstan-ignore-line
+        if (!in_array(strtolower($type), ['numeric', 'uuid', 'ulid', 'string'], true)) { // @phpstan-ignore-line
             throw new InvalidArgumentException("The morph type [$type] is not supported.");
         }
 
@@ -169,6 +182,7 @@ class CustomMigration extends Migration
             'morphNumeric' => $this->morph('numeric'),
             'morphUuid' => $this->morph('uuid'),
             'morphUlid' => $this->morph('ulid'),
+            'morphString' => $this->morph('string'),
             default => throw new Error(sprintf('Undefined property: %s::%s', static::class, $name))
         };
     }

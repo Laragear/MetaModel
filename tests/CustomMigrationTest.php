@@ -9,6 +9,7 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Schema\Builder;
+use Illuminate\Database\Schema\ColumnDefinition;
 use InvalidArgumentException;
 use Laragear\MetaModel\CustomMigration;
 use Laragear\MetaModel\HasCustomization;
@@ -247,6 +248,39 @@ class CustomMigrationTest extends TestCase
         CustomMigration::make($migration, $this->model)->morphUlid->up();
         CustomMigration::make($migration, $this->model)->morph('ulid')->up();
         CustomMigration::make($migration, $this->model)->morph('ulid', 'test_index')->up();
+    }
+
+    #[Test]
+    #[DataProvider('providesMigrationCallbacks')]
+    public function morphs_to_string(Closure $migration, ?string $index): void
+    {
+        $this->expectNotToPerformAssertions();
+
+        $column = m::mock(ColumnDefinition::class);
+        $column->expects('nullable')->with(false)->times(6);
+        $column->expects('nullable')->with(true)->times(6);
+
+        $blueprint = m::mock(Blueprint::class);
+        $blueprint->expects('createCall')->times(3);
+        $blueprint->expects('string')->with('foo_type')->times(3)->andReturn($column);
+        $blueprint->expects('string')->with('foo_id')->times(3)->andReturn($column);
+        $blueprint->expects('string')->with('bar_type')->times(3)->andReturn($column);
+        $blueprint->expects('string')->with('bar_id')->times(3)->andReturn($column);
+        $blueprint->expects('index')->with(['foo_type', 'foo_id'], $index)->twice();
+        $blueprint->expects('index')->with(['bar_type', 'bar_id'], $index)->twice();
+        $blueprint->expects('index')->with(['foo_type', 'foo_id'], 'test_index')->once();
+        $blueprint->expects('index')->with(['bar_type', 'bar_id'], 'test_index')->once();
+
+        $this->schema->expects('create')->times(3)
+            ->withArgs(function (string $table, Closure $closure) use ($blueprint): bool {
+                $closure($blueprint);
+
+                return true;
+            });
+
+        CustomMigration::make($migration, $this->model)->morphString->up();
+        CustomMigration::make($migration, $this->model)->morph('string')->up();
+        CustomMigration::make($migration, $this->model)->morph('string', 'test_index')->up();
     }
 
     public function test_morph_throws_with_unknown_type(): void
