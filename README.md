@@ -20,7 +20,7 @@ class MyPackageModel extends Model
 {
     use HasCustomization;
     
-    protected static function migration(): string
+    protected static function makeMigration(): CustomMigration
     {
         return CustomMigration::make(function (Blueprint $table) {
             $table->id();
@@ -95,7 +95,7 @@ return Application::booted(function () {
 
 ## Custom Migration
 
-You may use the `makeMigrations()` method of the trait to create an already-made migration. In other words, the end-developers receive a working migration that can modify or extend at their leisure.
+You may use the `makeMigration()` method of the trait to create an already-made migration. In other words, the end-developers receive a working migration that can modify or extend at their leisure.
 
 Simply use the `make()` method of the `Laragear\MetaModel\CustomMigration` class with a callback to create the table. The table name is retrieved automatically from the Model `getTable()` method, and it will be correctly dropped when invoking `down()` later in the migration file.
 
@@ -112,7 +112,7 @@ class Car extends Model
 {
     use HasCustomization;
     
-    public static function makeMigrations(): CustomMigration|array
+    protected static function makeMigration(): CustomMigration|array
     {
         return CustomMigration::make(function (Blueprint $table) {
             $table->id();
@@ -153,7 +153,7 @@ class Car extends Model
 {
     use HasCustomization;
     
-    public static function makeMigrations(): CustomMigration|array
+    protected static function makeMigration(): CustomMigration|array
     {
         return [
             CustomMigration::make(function (Blueprint $table) {
@@ -194,7 +194,7 @@ If your migration requires morph relationships, you will find that end-developer
 ```php
 use Laragear\MetaModel\CustomMigration;
 
-public static function migration(): CustomMigration
+protected static function makeMigration(): CustomMigration
 {
     return CustomMigration::make(function (Blueprint $table) {
         $table->id();
@@ -226,12 +226,12 @@ You may also set a custom index name for the morph. It will be used as a default
 ```php
 use Laragear\MetaModel\CustomMigration;
 
-public static function migration(): CustomMigration
+protected static function makeMigration(): CustomMigration
 {
     return CustomMigration::make(function (Blueprint $table) {
         // ...
         
-        $this->createMorphRelation($table, 'ownable', 'ownable_table_index');
+        $this->createMorph($table, 'ownable', 'ownable_table_index');
     }
 }
 ```

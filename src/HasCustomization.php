@@ -22,7 +22,7 @@ use function is_string;
 trait HasCustomization
 {
     /**
-     * The fillable attributes to merge with the default model.
+     * The callback to customize each model instance.
      *
      * @var (\Closure(static):void)|null
      *
