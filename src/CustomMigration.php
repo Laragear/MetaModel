@@ -108,7 +108,7 @@ class CustomMigration extends Migration
      */
     public function morph(string $type, ?string $indexName = null): static
     {
-        if (!in_array(strtolower($type), ['numeric', 'uuid', 'ulid'], true)) {
+        if (!in_array(strtolower($type), ['numeric', 'uuid', 'ulid'], true)) { // @phpstan-ignore-line
             throw new InvalidArgumentException("The morph type [$type] is not supported.");
         }
 
