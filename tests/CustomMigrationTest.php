@@ -9,6 +9,7 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Schema\Builder;
+use InvalidArgumentException;
 use Laragear\MetaModel\CustomMigration;
 use Laragear\MetaModel\HasCustomization;
 use Mockery as m;
@@ -246,6 +247,14 @@ class CustomMigrationTest extends TestCase
         CustomMigration::make($migration, $this->model)->morphUlid->up();
         CustomMigration::make($migration, $this->model)->morph('ulid')->up();
         CustomMigration::make($migration, $this->model)->morph('ulid', 'test_index')->up();
+    }
+
+    public function test_morph_throws_with_unknown_type(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('The morph type [foo] is not supported.');
+
+        CustomMigration::make(fn() => true, $this->model)->morph('foo');
     }
 
     public function test_calls_after_up(): void
