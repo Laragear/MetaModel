@@ -210,7 +210,7 @@ public static function migration(): CustomMigration
 }
 ```
 
-This will let the end-developer to change the morph type through the `morph()` method if needed. For example, if he's using ULID morphs for the target models, he may set it in one line:
+This will let the end-developer to change the morph type through the `morph()` method if needed. For example, if he's using ULID morphs for the target models, he may set it in one line (`numeric`, `uuid`, `ulid` and `string` are supported, also as `morphNumeric`, `morphUuid`, `morphUlid` and `morphString`):
 
 ```php
 // database/migrations/0000_00_00_000000_create_cars_table.php
