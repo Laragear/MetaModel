@@ -10,10 +10,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Schema\Builder;
+use InvalidArgumentException;
 use function array_push;
 use function class_exists;
 use function data_get;
 use function debug_backtrace;
+use function in_array;
 use function is_string;
 use function method_exists;
 use function sprintf;
@@ -119,6 +121,10 @@ class CustomMigration extends Migration
      */
     public function morph(string $type, ?string $indexName = null): static
     {
+        if (!in_array(strtolower($type), ['numeric', 'uuid', 'ulid', 'string'], true)) { // @phpstan-ignore-line
+            throw new InvalidArgumentException("The morph type [$type] is not supported.");
+        }
+
         [$this->morphType, $this->morphIndexName] = [$type, $indexName];
 
         return $this;
